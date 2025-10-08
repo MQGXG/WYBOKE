@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>个人博客</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <!-- oh-my-live2d CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/oh-my-live2d@1.0.0/dist/oh-my-live2d.min.css" />
+  <!-- oh-my-live2d JS -->
+  <script src="https://cdn.jsdelivr.net/npm/oh-my-live2d@1.0.0/dist/oh-my-live2d.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4facfe',
+            secondary: '#00f2fe',
+            accent: '#a18cd1',
+            dark: '#1a1a2e',
+            light: '#f8f9fa',
+            pink: '#ff7eb9',
+            blue: '#7afcff',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['Fira Code', 'monospace'],
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'float-reverse': 'float 6s ease-in-out infinite reverse',
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'spin-slow': 'spin 20s linear infinite',
+            'wave': 'wave 8s ease-in-out infinite',
+            'bounce': 'bounce 2s infinite',
+            'blink': 'blink 3s infinite',
+            'twinkle': 'twinkle 4s infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-20px)' },
+            },
+            wave: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '50%': { transform: 'translateX(-20px)' },
+            },
+            blink: {
+              '0%, 100%': { opacity: 1 },
+              '50%': { opacity: 0.7 },
+            },
+            bounce: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-15px)' },
+            },
+            twinkle: {
+              '0%, 100%': { opacity: 0.3; transform: 'scale(0.8)' },
+              '50%': { opacity: 1; transform: 'scale(1.2)' },
+            }
+          }
+        },
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .glass {
+        backdrop-filter: blur(8px);
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+      .glass-dark {
+        backdrop-filter: blur(12px);
+        background-color: rgba(26, 26, 46, 0.7);
+      }
+      .glass-light {
+        backdrop-filter: blur(12px);
+        background-color: rgba(248, 249, 250, 0.8);
+      }
+      .tag-pill {
+        @apply px-3 py-1 rounded-full text-sm font-medium transition-all duration-300;
+      }
+      .module-card {
+        @apply glass-dark rounded-xl p-4 transition-all duration-500 hover:shadow-xl;
+        transform-style: preserve-3d;
+        perspective: 1000px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        min-height: 350px;
+      }
+      .card-inner {
+        @apply relative w-full h-full transition-transform duration-700;
+        transform-style: preserve-3d;
+      }
+      .card-front, .card-back {
+        @apply absolute inset-0 backface-hidden;
+      }
+      .card-back {
+        transform: rotateY(180deg);
+      }
+      .backface-hidden {
+        backface-visibility: hidden;
+      }
+      .gradient-text {
+        @apply bg-clip-text text-transparent;
+        background-image: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+      }
+      .gradient-bg {
+        background-image: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      }
+    }
+  </style>
+  <style>
+    :root {
+      --primary: #4facfe;
+      --secondary: #00f2fe;
+      --accent: #a18cd1;
+      --dark: #1a1a2e;
+      --light: #f8f9fa;
+      --pink: #ff7eb9;
+      --blue: #7afcff;
+    }
+
+    .dark-mode {
+      --primary: #00f2fe;
+      --secondary: #4facfe;
+      --accent: #d1a1cd;
+      --dark: #f8f9fa;
+      --light: #1a1a2e;
+    }
+
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--dark) 0%, #16213e 100%);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.5s ease, color 0.5s ease;
+    }
+
+    .dark-mode body {
+      background: linear-gradient(135deg, var(--light) 0%, #e6e9ff 100%);
+      color: var(--dark);
+    }
+
+    .circle-animation {
+      animation: circleRotate 8s linear infinite;
+    }
+
+    @keyframes circleRotate {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .nav-icon {
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+
+    .nav-icon:hover {
+      transform: scale(1.2) translateY(-5px);
+      filter: brightness(1.5);
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .dark-mode .progress-container {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+      border-radius: 2px;
+      width: 0%;
+    }
+
+    .flip-card:hover .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .weather-icon {
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+    }
+
+    .dark-mode .weather-icon {
+      filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.3));
+    }
+
+    .wave-bg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 20%;
+      background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg"><path fill="rgba(79,172,254,0.2)" d="M0,160L48,181.3C96,203,192,245,288,245.3C384,245,480,203,576,181.3C672,160,768,160,864,181.3C960,203,1056,245,1152,234.7C1248,224,1344,160,1392,128L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+      background-size: cover;
+      background-position: bottom;
+      z-index: -1;
+      animation: wave 12s linear infinite;
+    }
+
+    .dark-mode .wave-bg {
+      background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg"><path fill="rgba(0,242,254,0.2)" d="M0,160L48,181.3C96,203,192,245,288,245.3C384,245,480,203,576,181.3C672,160,768,160,864,181.3C960,203,1056,245,1152,234.7C1248,224,1344,160,1392,128L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+    }
+
+    .theme-switch {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .theme-switch:hover {
+      transform: scale(1.1);
+    }
+
+    .dark-mode .theme-switch {
+      background: rgba(26, 26, 46, 0.7);
+    }
+
+    .tooltip {
+      position: relative;
+      display: inline-block;
+    }
+
+    .tooltip .tooltip-text {
+      visibility: hidden;
+      width: auto;
+      background-color: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      text-align: center;
+      border-radius: 6px;
+      padding: 5px 10px;
+      position: absolute;
+      z-index: 1;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .tooltip:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .parallax {
+      transition: transform 0.1s ease-out;
+    }
+    
+    /* 音乐播放器增强样式 */
+    .music-player {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .music-player::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(79, 172, 254, 0.05)"/></svg>');
+      background-size: cover;
+      z-index: -1;
+    }
+    
+    .album-art {
+      width: 80px;
+      height: 80px;
+      border-radius: 10px;
+      object-fit: cover;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease;
+    }
+    
+    .album-art:hover {
+      transform: scale(1.05);
+    }
+    
+    .playlist-item {
+      transition: all 0.3s ease;
+      border-radius: 8px;
+    }
+    
+    .playlist-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(5px);
+    }
+    
+    .playlist-item.active {
+      background: rgba(79, 172, 254, 0.2);
+      border-left: 3px solid var(--primary);
+    }
+  </style>
+</head>
+<body class="text-white min-h-screen flex flex-col">
+  <div id="particles-js"></div>
+  <div class="wave-bg"></div>
+  
+  <div class="theme-switch" id="themeSwitch">
+    <i class="fa fa-moon-o text-xl"></i>
+  </div>
+
+  <!-- oh-my-live2d 看板娘组件 - 星穹铁道三月七 -->
+  <oh-my-live2d 
+    model="yun" 
+    position="right" 
+    width="280" 
+    height="320"
+    scale="1.2"
+    speed="0.8"
+    opacity="0.9"
+    alwaysShow="true"
+    hoverScale="1.1"
+    zIndex="9999"
+  ></oh-my-live2d>
+
+  <div class="container mx-auto px-4 py-6 flex-grow">
+    <!-- 顶部区域 -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 top-section">
+      <div class="flex flex-col items-center md:items-start mb-4 md:mb-0 w-full md:w-auto">
+        <div class="relative group">
+          <img
+            src="./Img/Mylog.jpg"
+            alt="个人头像"
+            class="w-24 h-24 rounded-full border-4 border-primary mb-3 object-cover transition-all duration-500 group-hover:scale-110 group-hover:shadow-lg parallax"
+            data-speed="0.2"
+          />
+          <div class="absolute inset-0 rounded-full border-4 border-transparent group-hover:border-secondary transition-all duration-500"></div>
+          <div class="absolute -inset-2 rounded-full border-2 border-primary/30 animate-spin-slow"></div>
+        </div>
+        <div class="glass-dark rounded-xl p-3 w-full">
+          <h2 class="text-xl font-bold mb-2 gradient-text">个人标签</h2>
+          <div class="flex flex-wrap gap-2">
+            <span class="tag-pill bg-blue-500/30 text-blue-100 hover:bg-blue-500/50 hover:-translate-y-1">乐观开朗</span>
+            <span class="tag-pill bg-purple-500/30 text-purple-100 hover:bg-purple-500/50 hover:-translate-y-1">温柔体贴</span>
+            <span class="tag-pill bg-green-500/30 text-green-100 hover:bg-green-500/50 hover:-translate-y-1">随和亲切</span>
+            <span class="tag-pill bg-yellow-500/30 text-yellow-100 hover:bg-yellow-500/50 hover:-translate-y-1">冷静沉着</span>
+            <span class="tag-pill bg-red-500/30 text-red-100 hover:bg-red-500/50 hover:-translate-y-1">才思敏捷</span>
+            <span class="tag-pill bg-indigo-500/30 text-indigo-100 hover:bg-indigo-500/50 hover:-translate-y-1">风趣幽默</span>
+            <span class="tag-pill bg-orange-500/30 text-orange-100 hover:bg-orange-500/50 hover:-translate-y-1">刚正不阿</span>
+            <span class="tag-pill bg-pink-500/30 text-pink-100 hover:bg-pink-500/50 hover:-translate-y-1">善解人意</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col md:flex-row gap-4 weather-time-container w-full md:w-auto">
+        <!-- 天气组件 -->
+        <div class="glass-dark rounded-xl p-4 flex items-center w-full">
+          <div class="text-center mr-4">
+            <i class="fa fa-cloud weather-icon text-4xl text-blue-200 mb-1 animate-float"></i>
+            <p class="text-sm">多云</p>
+          </div>
+          <div>
+            <h3 class="text-xl font-bold"><span id="temperature">24</span>°C</h3>
+            <p class="text-sm opacity-80"><span id="location">北京</span></p>
+            <div class="flex mt-2">
+              <button class="text-xs bg-blue-500/30 px-2 py-1 rounded mr-2 hover:bg-blue-500/50" id="refreshWeather">刷新</button>
+              <button class="text-xs bg-purple-500/30 px-2 py-1 rounded hover:bg-purple-500/50" id="changeLocation">切换</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 时间日期组件 -->
+        <div class="glass-dark rounded-xl p-4 w-full">
+          <div class="flex justify-between items-center mb-2">
+            <span id="currentTime" class="text-xl font-bold"></span>
+            <span id="currentDate" class="text-sm opacity-80"></span>
+          </div>
+          <div class="w-32 h-32 relative mx-auto">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="w-24 h-24 rounded-full border-2 border-secondary/50 circle-animation"></div>
+              <div class="w-20 h-20 rounded-full border-2 border-secondary/30 circle-animation" style="animation-duration: 12s"></div>
+              <div class="w-16 h-16 rounded-full border-2 border-secondary circle-animation" style="animation-duration: 16s"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 音乐播放器 -->
+    <div class="glass-dark rounded-xl p-4 mb-6 music-player">
+      <!-- 隐藏的音频元素 -->
+      <audio id="audioPlayer" preload="metadata"></audio>
+      
+      <div class="flex items-center">
+        <img 
+          id="albumArt" 
+          src="https://picsum.photos/id/1040/80/80" 
+          alt="专辑封面" 
+          class="album-art mr-4"
+        >
+        <div class="flex-grow">
+          <h3 class="font-bold">正在播放</h3>
+          <p class="text-sm opacity-80 mb-2" id="songTitle">歌曲名称 - 艺术家</p>
+          <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="musicProgress"></div>
+          </div>
+          <div class="flex justify-between text-xs mt-1">
+            <span id="currentTimeDisplay">0:00</span>
+            <span id="totalTimeDisplay">3:45</span>
+          </div>
+        </div>
+        <div class="flex items-center ml-4 space-x-3">
+          <button class="text-xl opacity-80 hover:opacity-100 hover:text-primary" id="prevButton">
+            <i class="fa fa-step-backward"></i>
+          </button>
+          <button class="text-2xl hover:text-primary" id="playButton">
+            <i class="fa fa-play"></i>
+          </button>
+          <button class="text-xl opacity-80 hover:opacity-100 hover:text-primary" id="nextButton">
+            <i class="fa fa-step-forward"></i>
+          </button>
+          <div class="relative group">
+            <button class="text-xl opacity-80 hover:opacity-100 hover:text-accent" id="volumeButton">
+              <i class="fa fa-volume-up"></i>
+            </button>
+            <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-32 bg-dark/90 rounded-lg p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
+              <input type="range" min="0" max="100" value="80" class="w-full" id="volumeControl">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 flex overflow-x-auto pb-2 space-x-3 playlist">
+        <!-- 播放列表将通过JavaScript动态生成 -->
+      </div>
+    </div>
+
+    <!-- 底部功能模块 -->
+    <div class="mb-6">
+      <h2 class="text-xl font-bold mb-4 gradient-text">功能模块</h2>
+      <div class="module-grid">
+        <!-- 博客模块 -->
+        <div class="module-card flip-card">
+          <div class="card-inner">
+            <div class="card-front">
+              <img
+                src="./Img/1.jpg"
+                alt="博客模块"
+                class="w-full h-32 object-cover rounded-lg mb-3 parallax"
+                data-speed="0.1"
+              />
+              <h3 class="text-lg font-bold mb-1">博客</h3>
+              <p class="text-sm opacity-80 mb-3">记录生活与思考</p>
+              <div class="flex justify-between items-center">
+                <button class="text-primary flex items-center">
+                  <i class="fa fa-pencil mr-1"></i> 前往
+                </button>
+                <i class="fa fa-chevron-down text-sm opacity-60"></i>
+              </div>
+            </div>
+            <div class="card-back p-4 flex flex-col justify-center items-center">
+              <h3 class="text-lg font-bold mb-2">博客统计</h3>
+              <div class="w-full mb-3">
+                <div class="flex justify-between text-sm mb-1">
+                  <span>文章数</span>
+                  <span>128</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2">
+                  <div class="bg-primary rounded-full h-2" style="width: 80%"></div>
+                </div>
+              </div>
+              <div class="w-full mb-3">
+                <div class="flex justify-between text-sm mb-1">
+                  <span>访问量</span>
+                  <span>10.2K</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2">
+                  <div class="bg-secondary rounded-full h-2" style="width: 65%"></div>
+                </div>
+              </div>
+              <button class="mt-2 px-4 py-2 bg-primary/30 text-primary rounded-full text-sm hover:bg-primary/50 transition">
+                查看详情
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 网盘模块 -->
+        <div class="module-card flip-card">
+          <div class="card-inner">
+            <div class="card-front">
+              <img
+                src="./Img/2.jpg"
+                alt="网盘模块"
+                class="w-full h-32 object-cover rounded-lg mb-3 parallax"
+                data-speed="0.1"
+              />
+              <h3 class="text-lg font-bold mb-1">网盘</h3>
+              <p class="text-sm opacity-80 mb-3">云端的百宝箱</p>
+              <div class="flex justify-between items-center">
+                <button class="text-primary flex items-center">
+                  <i class="fa fa-folder mr-1"></i> 前往
+                </button>
+                <i class="fa fa-chevron-down text-sm opacity-60"></i>
+              </div>
+            </div>
+            <div class="card-back p-4 flex flex-col justify-center items-center">
+              <h3 class="text-lg font-bold mb-2">存储空间</h3>
+              <div class="w-24 h-24 relative mb-4">
+                <svg class="w-full h-full" viewBox="0 0 36 36">
+                  <path
+                    d="M18 2.0845
+                      a 15.9155 15.9155 0 0 1 0 31.831
+                      a 15.9155 15.9155 0 0 1 0 -31.831"
+                    fill="none"
+                    stroke="#333"
+                    stroke-width="3"
+                    stroke-dasharray="75, 100"
+                  />
+                  <path
+                    d="M18 2.0845
+                      a 15.9155 15.9155 0 0 1 0 31.831
+                      a 15.9155 15.9155 0 0 1 0 -31.831"
+                    fill="none"
+                    stroke="#4facfe"
+                    stroke-width="3"
+                    stroke-dasharray="65, 100"
+                  />
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span class="text-xl font-bold">65%</span>
+                </div>
+              </div>
+              <p class="text-sm text-center">已使用 13GB / 总容量 20GB</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 二级域名模块 -->
+        <div class="module-card flip-card">
+          <div class="card-inner">
+            <div class="card-front">
+              <img
+                src="./Img/3.jpg"
+                alt="二级域名模块"
+                class="w-full h-32 object-cover rounded-lg mb-3 parallax"
+                data-speed="0.1"
+              />
+              <h3 class="text-lg font-bold mb-1">二级域名</h3>
+              <p class="text-sm opacity-80 mb-3">个性化网络标识</p>
+              <div class="flex justify-between items-center">
+                <button class="text-primary flex items-center">
+                  <i class="fa fa-link mr-1"></i> 前往
+                </button>
+                <i class="fa fa-chevron-down text-sm opacity-60"></i>
+              </div>
+            </div>
+            <div class="card-back p-4 flex flex-col justify-center items-center">
+              <h3 class="text-lg font-bold mb-2">我的域名</h3>
+              <div class="bg-dark/50 rounded-lg p-3 mb-3 w-full text-center">
+                <p class="text-primary font-mono">blog.yourname.com</p>
+              </div>
+              <div class="bg-dark/50 rounded-lg p-3 mb-3 w-full text-center">
+                <p class="text-secondary font-mono">drive.yourname.com</p>
+              </div>
+              <div class="bg-dark/50 rounded-lg p-3 w-full text-center">
+                <p class="text-accent font-mono">music.yourname.com</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 赛博要饭模块 -->
+        <div class="module-card flip-card">
+          <div class="card-inner">
+            <div class="card-front">
+              <img
+                src="./Img/7.jpg"
+                alt="赛博要饭模块"
+                class="w-full h-32 object-cover rounded-lg mb-3 parallax"
+                data-speed="0.1"
+              />
+              <h3 class="text-lg font-bold mb-1">赛博要饭</h3>
+              <p class="text-sm opacity-80 mb-3">科技化线上互动</p>
+              <div class="flex justify-between items-center">
+                <button class="text-primary flex items-center">
+                  <i class="fa fa-heart mr-1"></i> 前往
+                </button>
+                <i class="fa fa-chevron-down text-sm opacity-60"></i>
+              </div>
+            </div>
+            <div class="card-back p-4 flex flex-col justify-center items-center">
+              <h3 class="text-lg font-bold mb-2">支持方式</h3>
+              <div class="grid grid-cols-2 gap-3 w-full">
+                <div class="bg-dark/50 rounded-lg p-2 text-center hover:bg-blue-500/20 transition cursor-pointer">
+                  <i class="fa fa-weixin text-green-400 text-2xl mb-1"></i>
+                  <p class="text-xs">微信赞赏</p>
+                </div>
+                <div class="bg-dark/50 rounded-lg p-2 text-center hover:bg-blue-500/20 transition cursor-pointer">
+                  <i class="fa fa-paypal text-blue-400 text-2xl mb-1"></i>
+                  <p class="text-xs">PayPal</p>
+                </div>
+                <div class="bg-dark/50 rounded-lg p-2 text-center hover:bg-red-500/20 transition cursor-pointer">
+                  <i class="fa fa-coffee text-red-400 text-2xl mb-1"></i>
+                  <p class="text-xs">请喝咖啡</p>
+                </div>
+                <div class="bg-dark/50 rounded-lg p-2 text-center hover:bg-yellow-500/20 transition cursor-pointer">
+                  <i class="fa fa-bitcoin text-yellow-400 text-2xl mb-1"></i>
+                  <p class="text-xs">加密货币</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 意见反馈模块 -->
+        <div class="module-card flip-card">
+          <div class="card-inner">
+            <div class="card-front">
+              <img
+                src="./Img/6.jpg"
+                alt="意见反馈模块"
+                class="w-full h-32 object-cover rounded-lg mb-3 parallax"
+                data-speed="0.1"
+              />
+              <h3 class="text-lg font-bold mb-1">意见反馈</h3>
+              <p class="text-sm opacity-80 mb-3">你的声音很重要</p>
+              <div class="flex justify-between items-center">
+                <button class="text-primary flex items-center">
+                  <i class="fa fa-comment mr-1"></i> 前往
+                </button>
+                <i class="fa fa-chevron-down text-sm opacity-60"></i>
+              </div>
+            </div>
+            <div class="card-back p-4 flex flex-col justify-center items-center">
+              <h3 class="text-lg font-bold mb-2">反馈渠道</h3>
+              <div class="w-full space-y-2">
+                <div class="flex items-center p-2 bg-dark/50 rounded-lg hover:bg-blue-500/20 transition cursor-pointer">
+                  <i class="fa fa-envelope text-blue-400 mr-2"></i>
+                  <span class="text-sm">邮箱反馈</span>
+                </div>
+                <div class="flex items-center p-2 bg-dark/50 rounded-lg hover:bg-green-500/20 transition cursor-pointer">
+                  <i class="fa fa-weixin text-green-400 mr-2"></i>
+                  <span class="text-sm">微信反馈</span>
+                </div>
+                <div class="flex items-center p-2 bg-dark/50 rounded-lg hover:bg-purple-500/20 transition cursor-pointer">
+                  <i class="fa fa-comments text-purple-400 mr-2"></i>
+                  <span class="text-sm">社区讨论</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 项目展示模块 -->
+        <div class="module-card flip-card">
+          <div class="card-inner">
+            <div class="card-front">
+              <img
+                src="./Img/5.jpg"
+                alt="项目展示模块"
+                class="w-full h-32 object-cover rounded-lg mb-3 parallax"
+                data-speed="0.1"
+              />
+              <h3 class="text-lg font-bold mb-1">我的项目</h3>
+              <p class="text-sm opacity-80 mb-3">创意项目展示</p>
+              <div class="flex justify-between items-center">
+                <button class="text-primary flex items-center">
+                  <i class="fa fa-briefcase mr-1"></i> 前往
+                </button>
+                <i class="fa fa-chevron-down text-sm opacity-60"></i>
+              </div>
+            </div>
+            <div class="card-back p-4 flex flex-col justify-center items-center">
+              <h3 class="text-lg font-bold mb-2">项目展示</h3>
+              <div class="w-full space-y-3">
+                <div class="flex items-center">
+                  <div class="w-8 h-8 bg-primary/30 rounded-full flex items-center justify-center mr-2">
+                    <i class="fa fa-code text-xs"></i>
+                  </div>
+                  <span class="text-sm">个人博客系统</span>
+                </div>
+                <div class="flex items-center">
+                  <div class="w-8 h-8 bg-secondary/30 rounded-full flex items-center justify-center mr-2">
+                    <i class="fa fa-music text-xs"></i>
+                  </div>
+                  <span class="text-sm">在线音乐播放器</span>
+                </div>
+                <div class="flex items-center">
+                  <div class="w-8 h-8 bg-accent/30 rounded-full flex items-center justify-center mr-2">
+                    <i class="fa fa-gamepad text-xs"></i>
+                  </div>
+                  <span class="text-sm">HTML5小游戏</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <footer class="mt-auto">
+    <div class="glass-dark rounded-xl p-4 flex justify-center space-x-6 nav-icons">
+      <a href="#" class="nav-icon tooltip" title="GitHub">
+        <i class="fa fa-github text-2xl"></i>
+        <span class="tooltip-text">GitHub</span>
+      </a>
+      <a href="#" class="nav-icon tooltip" title="微博">
+        <i class="fa fa-weibo text-2xl"></i>
+        <span class="tooltip-text">微博</span>
+      </a>
+      <a href="#" class="nav-icon tooltip" title="QQ">
+        <i class="fa fa-qq text-2xl"></i>
+        <span class="tooltip-text">QQ</span>
+      </a>
+      <a href="#" class="nav-icon tooltip" title="微信">
+        <i class="fa fa-weixin text-2xl"></i>
+        <span class="tooltip-text">微信</span>
+      </a>
+      <a href="#" class="nav-icon tooltip" title="B站">
+        <i class="fa fa-youtube-play text-2xl"></i>
+        <span class="tooltip-text">B站</span>
+      </a>
+      <a href="#" class="nav-icon tooltip" title="知乎">
+        <i class="fa fa-quora text-2xl"></i>
+        <span class="tooltip-text">知乎</span>
+      </a>
+      <a href="#" class="nav-icon tooltip" title="邮箱">
+        <i class="fa fa-envelope text-2xl"></i>
+        <span class="tooltip-text">邮箱</span>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    // 初始化粒子背景
+    particlesJS("particles-js", {
+      "particles": {
+        "number": {
+          "value": 120,
+          "density": {
+            "enable": true,
+            "value_area": 1000
+          }
+        },
+        "color": {
+          "value": "#4facfe"
+        },
+        "shape": {
+          "type": "circle",
+          "stroke": {
+            "width": 0,
+            "color": "#000000"
+          },
+          "polygon": {
+            "nb_sides": 5
+          }
+        },
+        "opacity": {
+          "value": 0.6,
+          "random": true,
+          "anim": {
+            "enable": true,
+            "speed": 1,
+            "opacity_min": 0.1,
+            "sync": false
+          }
+        },
+        "size": {
+          "value": 4,
+          "random": true,
+          "anim": {
+            "enable": true,
+            "speed": 4,
+            "size_min": 0.3,
+            "sync": false
+          }
+        },
+        "line_linked": {
+          "enable": true,
+          "distance": 150,
+          "color": "#4facfe",
+          "opacity": 0.4,
+          "width": 1
+        },
+        "move": {
+          "enable": true,
+          "speed": 3,
+          "direction": "none",
+          "random": true,
+          "straight": false,
+          "out_mode": "out",
+          "bounce": false,
+          "attract": {
+            "enable": true,
+            "rotateX": 600,
+            "rotateY": 1200
+          }
+        }
+      },
+      "interactivity": {
+        "detect_on": "canvas",
+        "events": {
+          "onhover": {
+            "enable": true,
+            "mode": "grab"
+          },
+          "onclick": {
+            "enable": true,
+            "mode": "push"
+          },
+          "resize": true
+        },
+        "modes": {
+          "grab": {
+            "distance": 160,
+            "line_linked": {
+              "opacity": 1
+            }
+          },
+          "bubble": {
+            "distance": 400,
+            "size": 40,
+            "duration": 2,
+            "opacity": 8,
+            "speed": 3
+          },
+          "repulse": {
+            "distance": 200,
+            "duration": 0.4
+          },
+          "push": {
+            "particles_nb": 6
+          },
+          "remove": {
+            "particles_nb": 2
+          }
+        }
+      },
+      "retina_detect": true
+    });
+
+    // 更新时间和日期
+    function updateDateTime() {
+      const now = new Date();
+      const timeStr = now.toTimeString().split(' ')[0];
+      const dateStr = now.toLocaleDateString('zh-CN', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'long',
+      });
+
+      document.getElementById('currentTime').textContent = timeStr;
+      document.getElementById('currentDate').textContent = dateStr;
+      
+      // 根据时间切换背景
+      const hours = now.getHours();
+      if (hours >= 6 && hours < 18) {
+        document.body.classList.remove('night-mode');
+      } else {
+        document.body.classList.add('night-mode');
+      }
+    }
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    // 音乐播放器功能
+    const playButton = document.getElementById('playButton');
+    const prevButton = document.getElementById('prevButton');
+    const nextButton = document.getElementById('nextButton');
+    const volumeButton = document.getElementById('volumeButton');
+    const volumeControl = document.getElementById('volumeControl');
+    const albumArt = document.getElementById('albumArt');
+    const songTitle = document.getElementById('songTitle');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const progressBar = document.getElementById('musicProgress');
+    const currentTimeDisplay = document.getElementById('currentTimeDisplay');
+    const totalTimeDisplay = document.getElementById('totalTimeDisplay');
+    const progressContainer = document.getElementById('progressContainer');
+    
+    let isPlaying = false;
+    let currentSongIndex = 0;
+    
+    // 音乐库 - 使用Music文件夹中的实际音乐文件
+    const musicLibrary = [
+      { 
+        title: "还是分开", 
+        artist: "张蕾", 
+        cover: "./Img/Music.jpg",
+        file: "Music/还是分开-张蕾.320.mp3"
+      },
+      { 
+        title: "于是", 
+        artist: "郑润泽", 
+        cover: "./Img/Music.jpg",
+        file: "Music/于是-郑润泽.mp3"
+      },
+	  {
+	    title: "葬花", 
+	    artist: "THT", 
+	    cover: "./Img/Music.jpg",
+	    file: "Music/葬花-THT.mp3"
+	  }
+    ];
+    
+    // 自动检测Music文件夹中的音乐文件（前端限制，实际是手动维护的列表）
+    function detectMusicFiles() {
+      // 注意：在浏览器环境中，JavaScript由于安全限制无法直接读取本地文件系统
+      // 这里使用预定义的音乐库作为替代方案
+      console.log('检测到', musicLibrary.length, '个音乐文件');
+      return musicLibrary;
+    }
+    
+    // 初始化播放列表
+    function initPlaylist() {
+      const playlistEl = document.querySelector('.playlist');
+      playlistEl.innerHTML = '';
+      
+      const songs = detectMusicFiles();
+      
+      songs.forEach((song, index) => {
+        const songEl = document.createElement('div');
+        songEl.className = `playlist-item flex items-center px-3 py-2 rounded-lg ${index === currentSongIndex ? 'active' : ''}`;
+        songEl.innerHTML = `
+          <div class="mr-3">
+            <img src="${song.cover}" alt="${song.title}" class="w-8 h-8 rounded-md object-cover">
+          </div>
+          <div>
+            <div class="font-medium">${song.title}</div>
+            <div class="text-xs opacity-70">${song.artist}</div>
+          </div>
+        `;
+        
+        songEl.addEventListener('click', () => {
+          currentSongIndex = index;
+          updateSongInfo();
+          initPlaylist();
+          playSong();
+        });
+        
+        playlistEl.appendChild(songEl);
+      });
+    }
+    
+    function updateSongInfo() {
+      const song = musicLibrary[currentSongIndex];
+      songTitle.textContent = `${song.title} - ${song.artist}`;
+      albumArt.src = song.cover;
+      audioPlayer.src = song.file;
+      
+      // 重置进度条
+      progressBar.style.width = '0%';
+      currentTimeDisplay.textContent = '0:00';
+      totalTimeDisplay.textContent = '0:00';
+    }
+    
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${minutes}:${secs < 10 ? '0' + secs : secs}`;
+    }
+    
+    function playSong() {
+      audioPlayer.play()
+        .then(() => {
+          isPlaying = true;
+          playButton.innerHTML = '<i class="fa fa-pause"></i>';
+        })
+        .catch(error => {
+          console.error('播放失败:', error);
+          // 自动尝试用户交互后播放
+          document.body.addEventListener('click', handleUserInteraction, { once: true });
+        });
+    }
+    
+    function handleUserInteraction() {
+      if (!isPlaying) {
+        audioPlayer.play()
+          .then(() => {
+            isPlaying = true;
+            playButton.innerHTML = '<i class="fa fa-pause"></i>';
+          })
+          .catch(error => {
+            console.error('用户交互后播放失败:', error);
+          });
+      }
+    }
+    
+    playButton.addEventListener('click', function() {
+      if (isPlaying) {
+        audioPlayer.pause();
+        isPlaying = false;
+        this.innerHTML = '<i class="fa fa-play"></i>';
+      } else {
+        playSong();
+      }
+    });
+    
+    prevButton.addEventListener('click', function() {
+      currentSongIndex = (currentSongIndex - 1 + musicLibrary.length) % musicLibrary.length;
+      updateSongInfo();
+      initPlaylist();
+      if (isPlaying) {
+        playSong();
+      }
+    });
+    
+    nextButton.addEventListener('click', function() {
+      currentSongIndex = (currentSongIndex + 1) % musicLibrary.length;
+      updateSongInfo();
+      initPlaylist();
+      if (isPlaying) {
+        playSong();
+      }
+    });
+    
+    volumeControl.addEventListener('input', function() {
+      const volume = this.value / 100;
+      audioPlayer.volume = volume;
+      
+      if (volume > 0.7) {
+        volumeButton.innerHTML = '<i class="fa fa-volume-up"></i>';
+      } else if (volume > 0.3) {
+        volumeButton.innerHTML = '<i class="fa fa-volume-down"></i>';
+      } else if (volume > 0) {
+        volumeButton.innerHTML = '<i class="fa fa-volume-off"></i>';
+      } else {
+        volumeButton.innerHTML = '<i class="fa fa-volume-off"></i>';
+      }
+    });
+    
+    // 音量按钮点击静音/取消静音
+    volumeButton.addEventListener('click', function() {
+      if (audioPlayer.volume > 0) {
+        audioPlayer.dataset.lastVolume = audioPlayer.volume;
+        audioPlayer.volume = 0;
+        volumeControl.value = 0;
+        volumeButton.innerHTML = '<i class="fa fa-volume-off"></i>';
+      } else {
+        const lastVolume = audioPlayer.dataset.lastVolume || 0.8;
+        audioPlayer.volume = lastVolume;
+        volumeControl.value = lastVolume * 100;
+        if (lastVolume > 0.7) {
+          volumeButton.innerHTML = '<i class="fa fa-volume-up"></i>';
+        } else if (lastVolume > 0.3) {
+          volumeButton.innerHTML = '<i class="fa fa-volume-down"></i>';
+        } else {
+          volumeButton.innerHTML = '<i class="fa fa-volume-off"></i>';
+        }
+      }
+    });
+    
+    // 音频时间更新事件
+    audioPlayer.addEventListener('timeupdate', function() {
+      const progress = (this.currentTime / this.duration) * 100;
+      progressBar.style.width = progress + '%';
+      currentTimeDisplay.textContent = formatTime(this.currentTime);
+    });
+    
+    // 音频元数据加载完成事件
+    audioPlayer.addEventListener('loadedmetadata', function() {
+      totalTimeDisplay.textContent = formatTime(this.duration);
+    });
+    
+    // 音频播放结束事件
+    audioPlayer.addEventListener('ended', function() {
+      isPlaying = false;
+      playButton.innerHTML = '<i class="fa fa-play"></i>';
+      progressBar.style.width = '100%';
+      currentTimeDisplay.textContent = totalTimeDisplay.textContent;
+      
+      // 自动播放下一首
+      setTimeout(() => {
+        nextButton.click();
+      }, 1000);
+    });
+    
+    // 进度条点击跳转
+    progressContainer.addEventListener('click', function(e) {
+      const rect = this.getBoundingClientRect();
+      const pos = (e.clientX - rect.left) / rect.width;
+      audioPlayer.currentTime = pos * audioPlayer.duration;
+    });
+
+    // 为模块下拉箭头添加点击效果
+    const chevrons = document.querySelectorAll('.fa-chevron-down');
+    chevrons.forEach((chevron) => {
+      chevron.addEventListener('click', function(e) {
+        e.stopPropagation();
+        this.classList.toggle('rotate-180');
+        const card = this.closest('.module-card');
+        const content = card.querySelector('p');
+        content.classList.toggle('hidden');
+      });
+    });
+
+    // 点击卡片任意位置翻转卡片
+    const flipCards = document.querySelectorAll('.flip-card');
+    flipCards.forEach(card => {
+      card.addEventListener('click', function(e) {
+        // 只允许通过点击卡片本身来翻转，而不是内部的按钮
+        if (!e.target.closest('button') && !e.target.closest('a')) {
+          const inner = this.querySelector('.card-inner');
+          inner.style.transform = inner.style.transform === 'rotateY(180deg)' ? '' : 'rotateY(180deg)';
+        }
+      });
+    });
+
+    // 主题切换
+    const themeSwitch = document.getElementById('themeSwitch');
+    themeSwitch.addEventListener('click', function() {
+      document.body.classList.toggle('dark-mode');
+      const icon = this.querySelector('i');
+      if (document.body.classList.contains('dark-mode')) {
+        icon.className = 'fa fa-sun-o text-xl';
+      } else {
+        icon.className = 'fa fa-moon-o text-xl';
+      }
+    });
+
+    // 天气功能
+    const refreshWeather = document.getElementById('refreshWeather');
+    const changeLocation = document.getElementById('changeLocation');
+    const locations = ['北京', '上海', '广州', '深圳', '杭州', '成都'];
+    let currentLocation = 0;
+    
+    // 获取实时天气数据
+    async function fetchRealWeather(cityName) {
+      try {
+        // 显示加载状态
+        const temperatureEl = document.getElementById('temperature');
+        const weatherIcon = document.querySelector('.weather-icon');
+        const weatherTextEl = weatherIcon.nextElementSibling;
+        
+        temperatureEl.textContent = '加载中...';
+        weatherTextEl.textContent = '加载中...';
+        weatherIcon.className = 'fa fa-spinner fa-spin weather-icon text-4xl text-blue-200 mb-1';
+        
+        // 调用天气API
+        const apiUrl = `https://www.hhqlongzhu.cn/api/jie_tianqi.php?msg=${encodeURIComponent(cityName)}&type=qq`;
+        const response = await fetch(apiUrl);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.code === 200 && data.data) {
+          // 更新UI显示天气信息
+          temperatureEl.textContent = data.data.temp || '--';
+          weatherTextEl.textContent = data.data.weather || '暂无数据';
+          
+          // 根据天气状况设置图标
+          const weatherCondition = data.data.weather || '';
+          let iconClass = 'fa-sun-o'; // 默认晴天图标
+          
+          if (weatherCondition.includes('雨')) {
+            iconClass = 'fa-tint';
+          } else if (weatherCondition.includes('云') || weatherCondition.includes('阴')) {
+            iconClass = 'fa-cloud';
+          } else if (weatherCondition.includes('雷')) {
+            iconClass = 'fa-bolt';
+          } else if (weatherCondition.includes('雾') || weatherCondition.includes('霾')) {
+            iconClass = 'fa-smog';
+          } else if (weatherCondition.includes('雪')) {
+            iconClass = 'fa-snowflake-o';
+          }
+          
+          weatherIcon.className = `fa ${iconClass} weather-icon text-4xl text-blue-200 mb-1 animate-float`;
+          
+          // 可以根据需要显示更多天气信息，如风力、湿度等
+          if (data.data.wind || data.data.humidity) {
+            console.log('风力:', data.data.wind);
+            console.log('湿度:', data.data.humidity);
+          }
+          
+          return true;
+        } else {
+          throw new Error('API返回数据格式错误或无天气数据');
+        }
+      } catch (error) {
+        console.error('获取天气数据失败:', error);
+        
+        // 显示错误状态
+        const temperatureEl = document.getElementById('temperature');
+        const weatherIcon = document.querySelector('.weather-icon');
+        const weatherTextEl = weatherIcon.nextElementSibling;
+        
+        temperatureEl.textContent = '--';
+        weatherTextEl.textContent = '获取失败';
+        weatherIcon.className = 'fa fa-exclamation-circle weather-icon text-4xl text-red-200 mb-1';
+        
+        return false;
+      }
+    }
+    
+    refreshWeather.addEventListener('click', function() {
+      const cityName = locations[currentLocation];
+      document.getElementById('location').textContent = cityName;
+      fetchRealWeather(cityName);
+    });
+    
+    changeLocation.addEventListener('click', function() {
+      currentLocation = (currentLocation + 1) % locations.length;
+      const cityName = locations[currentLocation];
+      document.getElementById('location').textContent = cityName;
+      fetchRealWeather(cityName);
+    });
+    
+    // 初始化
+    initPlaylist();
+    updateSongInfo();
+    refreshWeather.click();
+    
+    // 视差效果
+    document.addEventListener('mousemove', function(e) {
+      const parallaxElements = document.querySelectorAll('.parallax');
+      parallaxElements.forEach(el => {
+        const speed = parseFloat(el.getAttribute('data-speed'));
+        const x = (window.innerWidth - e.pageX * speed) / 100;
+        const y = (window.innerHeight - e.pageY * speed) / 100;
+        el.style.transform = `translate(${x}px, ${y}px)`;
+      });
+    });
+  </script>
+  
+  <!-- oh-my-live2d 看板娘组件 - 基于官方配置 -->
+  <oh-my-live2d 
+    model="haruto" 
+    position="right" 
+    width="280" 
+    height="320" 
+    scale="1.0" 
+    alwaysShow="true"
+    tip="true"
+    message="欢迎来到我的博客！"
+    opacity="0.95"
+  ></oh-my-live2d>
+</body>
+</html>
